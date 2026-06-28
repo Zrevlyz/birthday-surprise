@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════
+   ROOT TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --white:     #FFF9FB;
+  --petal:     #FDEEF4;
+  --rose:      #F2C4CE;
+  --lavender:  #D4B8E0;
+  --plum:      #8B5E83;
+  --deep-plum: #5C3D6E;
+  --text:      #4A3347;
+  --muted:     #9B7FA0;
+  --glow:      rgba(242, 196, 206, 0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: var(--white);
+  color: var(--text);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   PETAL CANVAS (shared across all screens)
+═══════════════════════════════════════════ */
+#petalCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ═══════════════════════════════════════════
+   MUSIC TOGGLE
+═══════════════════════════════════════════ */
+#musicBtn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10000;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--rose);
+  background: rgba(255,249,251,0.85);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 20px var(--glow);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+#musicBtn:hover { transform: scale(1.1); box-shadow: 0 6px 30px var(--glow); }
+
+/* ═══════════════════════════════════════════
+   SCREENS (page system)
+═══════════════════════════════════════════ */
+.screen {
+  display: none;
+  min-height: 100vh;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.screen.visible { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   LANDING PAGE
+═══════════════════════════════════════════ */
+#landing {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(212,184,224,0.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(242,196,206,0.45) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(253,238,244,0.6) 0%, transparent 70%),
+    linear-gradient(160deg, #fff0f5 0%, #f5eaff 40%, #fdeef4 100%);
+  text-align: center;
+  padding: 40px 24px;
+}
+
+/* SVG lily decorations */
+#landing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(242,196,206,0.25) 0px, transparent 180px),
+    radial-gradient(circle at 90% 80%, rgba(212,184,224,0.25) 0px, transparent 180px);
+  pointer-events: none;
+}
+
+.landing-lily-deco {
+  position: absolute;
+  opacity: 0.18;
+  pointer-events: none;
+}
+.landing-lily-deco.tl { top: 30px; left: 20px; width: 160px; transform: rotate(-20deg); }
+.landing-lily-deco.br { bottom: 30px; right: 20px; width: 180px; transform: rotate(30deg) scaleX(-1); }
+.landing-lily-deco.tr { top: 40px; right: 30px; width: 120px; transform: rotate(25deg); }
+
+.landing-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  max-width: 560px;
+}
+
+.landing-tag {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.85rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  animation: fadeUp 1s ease 0.3s forwards;
+}
+
+.landing-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(3rem, 10vw, 5.5rem);
+  line-height: 1.1;
+  color: var(--deep-plum);
+  opacity: 0;
+  animation: fadeUp 1s ease 0.7s forwards;
+}
+
+.landing-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  color: var(--plum);
+  font-weight: 300;
+  max-width: 400px;
+  line-height: 1.7;
+  opacity: 0;
+  animation: fadeUp 1s ease 1.1s forwards;
+}
+
+.lily-icon {
+  font-size: 3rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 1.4s forwards, gentlePulse 3s ease-in-out 2.4s infinite;
+}
+
+.btn-primary {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--plum), var(--deep-plum));
+  border: none;
+  padding: 16px 44px;
+  border-radius: 60px;
+  cursor: pointer;
+  opacity: 0;
+  animation: fadeUp 1s ease 1.7s forwards;
+  box-shadow: 0 8px 32px rgba(139,94,131,0.35);
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 60px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+}
+.btn-primary:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 14px 44px rgba(139,94,131,0.45);
+}
+
+/* ═══════════════════════════════════════════
+   GARDEN HUB
+═══════════════════════════════════════════ */
+#garden {
+  background:
+    radial-gradient(ellipse at 30% 10%, rgba(242,196,206,0.3) 0%, transparent 45%),
+    radial-gradient(ellipse at 70% 90%, rgba(212,184,224,0.35) 0%, transparent 45%),
+    linear-gradient(180deg, #fff5f8 0%, #f7eaff 50%, #fdeef4 100%);
+  padding: 60px 24px 100px;
+  justify-content: flex-start;
+}
+
+.garden-header {
+  text-align: center;
+  margin-bottom: 56px;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.2s forwards;
+}
+.garden-header .eyebrow {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.78rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.garden-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  color: var(--deep-plum);
+  line-height: 1.2;
+}
+.garden-header p {
+  margin-top: 12px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+/* Garden scroll hint */
+.scroll-hint {
+  text-align: center;
+  margin-bottom: 36px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lavender);
+  animation: gentlePulse 2.5s ease infinite;
+}
+
+/* Lily card grid */
+.lily-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.lily-card {
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(242,196,206,0.5);
+  border-radius: 24px;
+  padding: 32px 28px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), box-shadow 0.35s ease, border-color 0.35s;
+  opacity: 0;
+  box-shadow: 0 4px 24px rgba(212,184,224,0.2);
+}
+.lily-card.anim-in { animation: cardFadeUp 0.7s ease forwards; }
+.lily-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 70% 30%, rgba(242,196,206,0.25), transparent 70%);
+  pointer-events: none;
+}
+.lily-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 48px rgba(139,94,131,0.18);
+  border-color: rgba(212,184,224,0.8);
+}
+.lily-card:hover .card-lily { transform: scale(1.15) rotate(8deg); }
+.lily-card:hover .card-glow { opacity: 1; }
+
+.card-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(242,196,206,0.3), rgba(212,184,224,0.3));
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+
+.card-day {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.card-lily {
+  font-size: 2.8rem;
+  display: block;
+  margin-bottom: 14px;
+  transition: transform 0.4s cubic-bezier(.22,.68,0,1.2);
+  line-height: 1;
+}
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 1.25rem;
+  color: var(--deep-plum);
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.card-hint {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 300;
+}
+
+/* Gallery card — special */
+.lily-card.gallery-card {
+  background: linear-gradient(135deg, rgba(253,238,244,0.8), rgba(212,184,224,0.3));
+}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+#modalOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(92,61,110,0.45);
+  backdrop-filter: blur(6px);
+  z-index: 5000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+#modalOverlay.open {
+  display: flex;
+  opacity: 0;
+}
+#modalOverlay.open.visible { opacity: 1; }
+
+#modalBox {
+  background: linear-gradient(160deg, #fff9fb 0%, #f7eaff 100%);
+  border: 1px solid rgba(212,184,224,0.5);
+  border-radius: 28px;
+  padding: 48px 40px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 32px 80px rgba(92,61,110,0.25);
+  transform: translateY(24px) scale(0.97);
+  transition: transform 0.45s cubic-bezier(.22,.68,0,1.1);
+  scrollbar-width: thin;
+  scrollbar-color: var(--lavender) transparent;
+}
+#modalOverlay.visible #modalBox {
+  transform: translateY(0) scale(1);
+}
+
+#modalClose {
+  position: absolute;
+  top: 20px; right: 20px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(212,184,224,0.6);
+  background: rgba(255,249,251,0.9);
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--plum);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, transform 0.2s;
+}
+#modalClose:hover { background: var(--rose); transform: rotate(90deg); }
+
+.modal-eyebrow {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.modal-icon { font-size: 2.4rem; margin-bottom: 14px; display: block; }
+.modal-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: var(--deep-plum);
+  margin-bottom: 28px;
+  line-height: 1.25;
+}
+.modal-divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rose), transparent);
+  margin: 0 0 28px;
+}
+.modal-body {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  line-height: 1.9;
+  color: var(--text);
+  font-weight: 300;
+}
+.modal-body p { margin-bottom: 16px; }
+.modal-body em { color: var(--plum); font-style: italic; }
+
+/* ═══════════════════════════════════════════
+   GALLERY SCREEN
+═══════════════════════════════════════════ */
+#gallery-screen {
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(242,196,206,0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(212,184,224,0.3) 0%, transparent 50%),
+    linear-gradient(160deg, #fff5f8 0%, #f7eaff 100%);
+  padding: 60px 24px 100px;
+  justify-content: flex-start;
+}
+
+.gallery-header {
+  text-align: center;
+  margin-bottom: 52px;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.2s forwards;
+}
+.gallery-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(2rem, 6vw, 3rem);
+  color: var(--deep-plum);
+}
+.gallery-header p {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--muted);
+  font-size: 1.05rem;
+  margin-top: 8px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 32px;
+  width: 100%;
+  max-width: 860px;
+}
+
+/* Polaroid style */
+.polaroid {
+  background: #fff;
+  padding: 14px 14px 40px;
+  box-shadow: 0 8px 32px rgba(139,94,131,0.12), 0 2px 8px rgba(0,0,0,0.06);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(.22,.68,0,1.2), box-shadow 0.4s;
+  opacity: 0;
+  animation: cardFadeUp 0.7s ease forwards;
+}
+.polaroid:nth-child(odd) { transform: rotate(-1.5deg); }
+.polaroid:nth-child(even) { transform: rotate(1.5deg); }
+.polaroid:hover {
+  transform: rotate(0deg) scale(1.06) translateY(-8px) !important;
+  box-shadow: 0 20px 50px rgba(139,94,131,0.22), 0 4px 16px rgba(0,0,0,0.08);
+  z-index: 10;
+}
+
+.polaroid-img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: linear-gradient(135deg, var(--petal), var(--lavender));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+/* Placeholder photo slot */
+.polaroid-img .photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(242,196,206,0.4), rgba(212,184,224,0.4));
+}
+.polaroid-img .photo-placeholder span { font-size: 2.2rem; }
+.polaroid-img .photo-placeholder p {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--plum);
+  opacity: 0.7;
+  font-weight: 300;
+}
+.polaroid-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid-caption {
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 14px;
+  padding: 0 4px;
+}
+
+.btn-back {
+  margin-top: 40px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  color: var(--plum);
+  background: none;
+  border: 1px solid rgba(212,184,224,0.7);
+  padding: 12px 32px;
+  border-radius: 60px;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+  letter-spacing: 0.08em;
+}
+.btn-back:hover { background: var(--rose); color: var(--deep-plum); }
+
+/* ═══════════════════════════════════════════
+   FINAL SCREEN
+═══════════════════════════════════════════ */
+#final {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212,184,224,0.5) 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 100%, rgba(242,196,206,0.5) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 60%, rgba(253,238,244,0.6) 0%, transparent 40%),
+    linear-gradient(160deg, #f7eaff 0%, #fff0f5 50%, #fdeef4 100%);
+  text-align: center;
+  padding: 60px 24px;
+}
+
+.final-lily { font-size: 4rem; opacity: 0; animation: fadeUp 1s ease 0.3s forwards, gentlePulse 3s ease-in-out 1.3s infinite; }
+.final-eyebrow {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  animation: fadeUp 1s ease 0.7s forwards;
+  margin: 20px 0 16px;
+}
+.final-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(2rem, 7vw, 3.8rem);
+  color: var(--deep-plum);
+  line-height: 1.2;
+  opacity: 0;
+  animation: fadeUp 1s ease 1s forwards;
+  max-width: 560px;
+}
+.final-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  color: var(--plum);
+  line-height: 1.8;
+  max-width: 480px;
+  opacity: 0;
+  animation: fadeUp 1s ease 1.4s forwards;
+  margin-top: 20px;
+}
+.final-heart {
+  font-size: 1.6rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 1.8s forwards, heartbeat 1.8s ease-in-out 2.8s infinite;
+  margin-top: 16px;
+}
+.final-closing {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--deep-plum);
+  opacity: 0;
+  animation: fadeUp 1s ease 2.2s forwards;
+  font-weight: 300;
+  margin-top: 8px;
+}
+#replayBtn {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--plum), var(--deep-plum));
+  border: none;
+  padding: 15px 40px;
+  border-radius: 60px;
+  cursor: pointer;
+  opacity: 0;
+  animation: fadeUp 1s ease 2.6s forwards;
+  box-shadow: 0 8px 28px rgba(139,94,131,0.35);
+  transition: transform 0.3s, box-shadow 0.3s;
+  margin-top: 36px;
+  letter-spacing: 0.1em;
+}
+#replayBtn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 14px 40px rgba(139,94,131,0.45);
+}
+
+/* ═══════════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes cardFadeUp {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.06); }
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14%       { transform: scale(1.2); }
+  28%       { transform: scale(1); }
+  42%       { transform: scale(1.15); }
+  70%       { transform: scale(1); }
+}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR (webkit)
+═══════════════════════════════════════════ */
+#modalBox::-webkit-scrollbar { width: 4px; }
+#modalBox::-webkit-scrollbar-track { background: transparent; }
+#modalBox::-webkit-scrollbar-thumb { background: var(--lavender); border-radius: 4px; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 600px) {
+  #modalBox { padding: 36px 24px; border-radius: 20px; }
+  .lily-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .lily-card { padding: 24px 18px; }
+  .card-lily { font-size: 2.2rem; }
+}
+@media (max-width: 420px) {
+  .lily-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     PETAL CANVAS
+══════════════════════════════════════ -->
+<canvas id="petalCanvas"></canvas>
+
+<!-- ══════════════════════════════════════
+     MUSIC
+     ▶ REPLACE "lofi.mp3" with your audio file path,
+       OR embed a YouTube iframe by removing the <audio>
+       and adding a hidden YouTube iframe instead.
+══════════════════════════════════════ -->
+<audio id="bgMusic" loop>
+  <source src="lofi.mp3" type="audio/mpeg">
+  <!-- Alternate source: <source src="lofi.ogg" type="audio/ogg"> -->
+</audio>
+<button id="musicBtn" title="Toggle music">🎵</button>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1 — LANDING
+══════════════════════════════════════ -->
+<section id="landing" class="screen">
+  <!-- SVG lily decorations -->
+  <svg class="landing-lily-deco tl" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="200" rx="18" ry="80" fill="#D4B8E0" transform="rotate(-15 100 200)"/>
+    <ellipse cx="100" cy="200" rx="18" ry="80" fill="#F2C4CE" transform="rotate(15 100 200)"/>
+    <ellipse cx="100" cy="200" rx="18" ry="80" fill="#D4B8E0" transform="rotate(45 100 200)"/>
+    <ellipse cx="100" cy="200" rx="18" ry="80" fill="#F2C4CE" transform="rotate(-45 100 200)"/>
+    <ellipse cx="100" cy="200" rx="18" ry="80" fill="#D4B8E0" transform="rotate(0 100 200)"/>
+    <line x1="100" y1="200" x2="100" y2="300" stroke="#8B5E83" stroke-width="3"/>
+  </svg>
+  <svg class="landing-lily-deco br" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="160" rx="16" ry="75" fill="#F2C4CE" transform="rotate(-20 100 160)"/>
+    <ellipse cx="100" cy="160" rx="16" ry="75" fill="#D4B8E0" transform="rotate(20 100 160)"/>
+    <ellipse cx="100" cy="160" rx="16" ry="75" fill="#F2C4CE" transform="rotate(55 100 160)"/>
+    <ellipse cx="100" cy="160" rx="16" ry="75" fill="#D4B8E0" transform="rotate(-55 100 160)"/>
+    <ellipse cx="100" cy="160" rx="16" ry="75" fill="#F2C4CE" transform="rotate(0 100 160)"/>
+    <line x1="100" y1="160" x2="100" y2="300" stroke="#8B5E83" stroke-width="3"/>
+  </svg>
+  <svg class="landing-lily-deco tr" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="180" rx="14" ry="68" fill="#D4B8E0" transform="rotate(10 100 180)"/>
+    <ellipse cx="100" cy="180" rx="14" ry="68" fill="#F2C4CE" transform="rotate(-30 100 180)"/>
+    <ellipse cx="100" cy="180" rx="14" ry="68" fill="#D4B8E0" transform="rotate(50 100 180)"/>
+    <ellipse cx="100" cy="180" rx="14" ry="68" fill="#F2C4CE" transform="rotate(-60 100 180)"/>
+    <ellipse cx="100" cy="180" rx="14" ry="68" fill="#D4B8E0" transform="rotate(0 100 180)"/>
+    <line x1="100" y1="180" x2="100" y2="300" stroke="#8B5E83" stroke-width="2.5"/>
+  </svg>
+
+  <div class="landing-inner">
+    <div class="landing-tag">A birthday surprise, just for you</div>
+    <h1 class="landing-title">Happy<br>Birthday<br>❤️</h1>
+    <p class="landing-subtitle">I made something special for you… a little garden of letters, memories, and all the things I never quite say out loud.</p>
+    <div class="lily-icon">🌷</div>
+    <button class="btn-primary" onclick="openGarden()">Open Your Surprise →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2 — GARDEN HUB
+══════════════════════════════════════ -->
+<section id="garden" class="screen">
+  <div class="garden-header">
+    <div class="eyebrow">Your lily garden</div>
+    <h2>Seven days,<br>seven letters</h2>
+    <p>Each flower holds something meant only for you.</p>
+  </div>
+  <div class="scroll-hint">↓ tap a lily to begin ↓</div>
+  <div class="lily-grid" id="lilyGrid">
+
+    <!-- CARD 1 -->
+    <div class="lily-card" onclick="openLetter(0)" style="animation-delay:0.1s">
+      <div class="card-glow"></div>
+      <div class="card-day">Day 1</div>
+      <span class="card-lily">🌷</span>
+      <div class="card-title">Birthday Letter</div>
+      <div class="card-hint">Where it all begins…</div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="lily-card" onclick="openLetter(1)" style="animation-delay:0.2s">
+      <div class="card-glow"></div>
+      <div class="card-day">Day 2</div>
+      <span class="card-lily">🌸</span>
+      <div class="card-title">Things I Admire About You</div>
+      <div class="card-hint">The list that never ends…</div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="lily-card" onclick="openLetter(2)" style="animation-delay:0.3s">
+      <div class="card-glow"></div>
+      <div class="card-day">Day 3</div>
+      <span class="card-lily">🌿</span>
+      <div class="card-title">Favorite Memories</div>
+      <div class="card-hint">Moments I keep close…</div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="lily-card" onclick="openLetter(3)" style="animation-delay:0.4s">
+      <div class="card-glow"></div>
+      <div class="card-day">Day 4</div>
+      <span class="card-lily">💜</span>
+      <div class="card-title">Little Things You Do</div>
+      <div class="card-hint">The small things that mean everything…</div>
+    </div>
+
+    <!-- CARD 5 -->
+    <div class="lily-card" onclick="openLetter(4)" style="animation-delay:0.5s">
+      <div class="card-glow"></div>
+      <div class="card-day">Day 5</div>
+      <span class="card-lily">✨</span>
+      <div class="card-title">Wishes & Dreams</div>
+      <div class="card-hint">Everything I wish for you…</div>
+    </div>
+
+    <!-- CARD 6 -->
+    <div class="lily-card" onclick="openLetter(5)" style="animation-delay:0.6s">
+      <div class="card-glow"></div>
+      <div class="card-day">Day 6</div>
+      <span class="card-lily">🕊️</span>
+      <div class="card-title">Thank You Letter</div>
+      <div class="card-hint">Gratitude from the heart…</div>
+    </div>
+
+    <!-- CARD 7 -->
+    <div class="lily-card" onclick="openLetter(6)" style="animation-delay:0.7s">
+      <div class="card-glow"></div>
+      <div class="card-day">Day 7</div>
+      <span class="card-lily">❤️</span>
+      <div class="card-title">Final Heartfelt Ending</div>
+      <div class="card-hint">The last petal falls…</div>
+    </div>
+
+    <!-- GALLERY CARD -->
+    <div class="lily-card gallery-card" onclick="openGallery()" style="animation-delay:0.8s">
+      <div class="card-glow"></div>
+      <div class="card-day">Always</div>
+      <span class="card-lily">📷</span>
+      <div class="card-title">Our Memories</div>
+      <div class="card-hint">A gallery of us 🤍</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3 — GALLERY
+══════════════════════════════════════ -->
+<section id="gallery-screen" class="screen">
+  <div class="gallery-header">
+    <div class="eyebrow">A gallery of us</div>
+    <h2>our memories 🤍</h2>
+    <p>Every photograph holds a feeling that words can't quite capture.</p>
+  </div>
+  <div class="gallery-grid" id="galleryGrid">
+
+    <!--
+      ═══════════════════════════════════════════════
+      PHOTO INSTRUCTIONS:
+      To add a real photo, replace the .photo-placeholder div
+      inside .polaroid-img with an <img> tag:
+        <img src="your-photo.jpg" alt="caption">
+      You can also add as many .polaroid cards as you like.
+      ═══════════════════════════════════════════════
+    -->
+
+    <!-- PHOTO SLOT 1 -->
+    <div class="polaroid" style="animation-delay:0.1s">
+      <div class="polaroid-img">
+        <div class="photo-placeholder">
+          <span>🌷</span>
+          <!-- REPLACE ABOVE: <img src="photo1.jpg" alt="description"> -->
+          <p>Add your photo here</p>
+        </div>
+      </div>
+      <!-- ▼ EDIT CAPTION BELOW ▼ -->
+      <div class="polaroid-caption">that one day I still think about</div>
+    </div>
+
+    <!-- PHOTO SLOT 2 -->
+    <div class="polaroid" style="animation-delay:0.2s">
+      <div class="polaroid-img">
+        <div class="photo-placeholder">
+          <span>💜</span>
+          <p>Add your photo here</p>
+        </div>
+      </div>
+      <div class="polaroid-caption">you, laughing like that</div>
+    </div>
+
+    <!-- PHOTO SLOT 3 -->
+    <div class="polaroid" style="animation-delay:0.3s">
+      <div class="polaroid-img">
+        <div class="photo-placeholder">
+          <span>🌸</span>
+          <p>Add your photo here</p>
+        </div>
+      </div>
+      <div class="polaroid-caption">a quiet, perfect moment</div>
+    </div>
+
+    <!-- PHOTO SLOT 4 -->
+    <div class="polaroid" style="animation-delay:0.4s">
+      <div class="polaroid-img">
+        <div class="photo-placeholder">
+          <span>✨</span>
+          <p>Add your photo here</p>
+        </div>
+      </div>
+      <div class="polaroid-caption">I'd choose this over and over</div>
+    </div>
+
+    <!-- PHOTO SLOT 5 -->
+    <div class="polaroid" style="animation-delay:0.5s">
+      <div class="polaroid-img">
+        <div class="photo-placeholder">
+          <span>🌿</span>
+          <p>Add your photo here</p>
+        </div>
+      </div>
+      <div class="polaroid-caption">somewhere in between adventures</div>
+    </div>
+
+    <!-- PHOTO SLOT 6 -->
+    <div class="polaroid" style="animation-delay:0.6s">
+      <div class="polaroid-img">
+        <div class="photo-placeholder">
+          <span>❤️</span>
+          <p>Add your photo here</p>
+        </div>
+      </div>
+      <div class="polaroid-caption">us, always</div>
+    </div>
+
+    <!-- ▲ DUPLICATE ANY .polaroid BLOCK ABOVE TO ADD MORE PHOTOS ▲ -->
+  </div>
+  <button class="btn-back" onclick="backToGarden()">← Back to the Garden</button>
+</section>
+
+<!-- ══════════════════════════════════════
+     SCREEN 4 — FINAL
+══════════════════════════════════════ -->
+<section id="final" class="screen">
+  <div class="final-lily">🌷</div>
+  <div class="final-eyebrow">That's all seven petals</div>
+  <h2 class="final-title">"That's the end of your surprise…"</h2>
+  <p class="final-quote">
+    But not the end of my appreciation for you.<br>
+    Every day with you is a page in a story<br>
+    I never want to stop reading.
+  </p>
+  <div class="final-heart">❤️</div>
+  <div class="final-closing">Happy Birthday ❤️</div>
+  <button id="replayBtn" onclick="replayJourney()">↺ Replay the Journey</button>
+</section>
+
+<!-- ══════════════════════════════════════
+     MODAL (letter popup)
+══════════════════════════════════════ -->
+<div id="modalOverlay" role="dialog" aria-modal="true">
+  <div id="modalBox">
+    <button id="modalClose" onclick="closeModal()" aria-label="Close">✕</button>
+    <div class="modal-eyebrow" id="modalEyebrow"></div>
+    <span class="modal-icon" id="modalIcon"></span>
+    <h3 class="modal-title" id="modalTitle"></h3>
+    <div class="modal-divider"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LETTER DATA
+     ▼ EDIT YOUR LETTERS BELOW ▼
+══════════════════════════════════════ -->
+<script>
+const LETTERS = [
+
+  /* ═══════════════════════════════
+     DAY 1 — BIRTHDAY LETTER
+  ═══════════════════════════════ */
+  {
+    day: "Day 1",
+    icon: "🌷",
+    title: "Birthday Letter",
+    body: `
+      <p>Happy Birthday, my love.</p>
+
+      <p><!-- DAY 1 LETTER HERE —
+      Write your birthday letter below. This is where you greet her,
+      tell her how special this day is, and set the tone for the whole journey.
+      Replace this comment with your real words. --></p>
+
+      <p>Today belongs to you entirely. I hope every moment of it
+      feels as warm and beautiful as you make everything around you feel.</p>
+
+      <p>This little garden is just a small way of saying: <em>you are loved,
+      more than these words could ever carry.</em></p>
+    `
+  },
+
+  /* ═══════════════════════════════
+     DAY 2 — THINGS I ADMIRE
+  ═══════════════════════════════ */
+  {
+    day: "Day 2",
+    icon: "🌸",
+    title: "Things I Admire About You",
+    body: `
+      <p><!-- DAY 2 LETTER HERE —
+      List the qualities, traits, and things you genuinely admire.
+      Be specific — generic compliments are beautiful but specific ones are unforgettable.
+      Replace this comment with your real words. --></p>
+
+      <p>The way you laugh when something catches you off guard.</p>
+      <p>The way you care so deeply, even when you think no one notices.</p>
+      <p>The quiet strength you carry without ever making a show of it.</p>
+
+      <p><em>These are the things I hope you see in yourself the way I see them in you.</em></p>
+    `
+  },
+
+  /* ═══════════════════════════════
+     DAY 3 — FAVORITE MEMORIES
+  ═══════════════════════════════ */
+  {
+    day: "Day 3",
+    icon: "🌿",
+    title: "Favorite Memories",
+    body: `
+      <p><!-- DAY 3 LETTER HERE —
+      Describe specific shared memories — a moment, a place, a feeling.
+      The more specific and personal, the more this will move her.
+      Replace this comment with your real words. --></p>
+
+      <p>I keep returning to the quiet ones. Not the grand moments,
+      but the in-between ones — where it was just us, and it felt like enough.</p>
+
+      <p><em>I collect them carefully. I always will.</em></p>
+    `
+  },
+
+  /* ═══════════════════════════════
+     DAY 4 — LITTLE THINGS
+  ═══════════════════════════════ */
+  {
+    day: "Day 4",
+    icon: "💜",
+    title: "Little Things You Do",
+    body: `
+      <p><!-- DAY 4 LETTER HERE —
+      Write about the small, everyday things she does that mean the world to you.
+      These are the details that show you truly pay attention.
+      Replace this comment with your real words. --></p>
+
+      <p>The way you hum to yourself when you're focused on something.</p>
+      <p>The way you remember tiny details about people you care about.</p>
+      <p>The way you make ordinary moments feel worth remembering.</p>
+
+      <p><em>It's all the little things, really. They add up to everything.</em></p>
+    `
+  },
+
+  /* ═══════════════════════════════
+     DAY 5 — WISHES & DREAMS
+  ═══════════════════════════════ */
+  {
+    day: "Day 5",
+    icon: "✨",
+    title: "Wishes & Dreams",
+    body: `
+      <p><!-- DAY 5 LETTER HERE —
+      Share your wishes and dreams for her — things you hope for her future,
+      the version of her that's already becoming more herself every day.
+      Replace this comment with your real words. --></p>
+
+      <p>I wish you mornings that feel like a slow exhale.</p>
+      <p>I wish you the courage to want exactly what you want, without apology.</p>
+      <p>I wish you laughter that fills whole rooms, and silence that feels safe.</p>
+
+      <p><em>Most of all, I wish you every version of happiness you deserve —
+      which is all of them.</em></p>
+    `
+  },
+
+  /* ═══════════════════════════════
+     DAY 6 — THANK YOU LETTER
+  ═══════════════════════════════ */
+  {
+    day: "Day 6",
+    icon: "🕊️",
+    title: "Thank You Letter",
+    body: `
+      <p><!-- DAY 6 LETTER HERE —
+      Write a heartfelt thank-you. What has she given you?
+      What has her presence meant? Be honest and specific.
+      Replace this comment with your real words. --></p>
+
+      <p>Thank you for being exactly who you are, even when the world
+      made that feel like a harder thing to do.</p>
+
+      <p>Thank you for letting me be part of your story.</p>
+
+      <p><em>That is a gift I do not take lightly.</em></p>
+    `
+  },
+
+  /* ═══════════════════════════════
+     DAY 7 — FINAL HEARTFELT ENDING
+  ═══════════════════════════════ */
+  {
+    day: "Day 7",
+    icon: "❤️",
+    title: "Final Heartfelt Ending",
+    body: `
+      <p><!-- DAY 7 LETTER HERE —
+      This is the final letter. Make it land gently but meaningfully.
+      Sum up what she means to you. Let it feel like a quiet embrace.
+      Replace this comment with your real words. --></p>
+
+      <p>If these seven days were a garden, you would be the whole reason
+      anything bloomed at all.</p>
+
+      <p>You don't have to do anything to deserve love.
+      You simply have to be you — and you already are, so beautifully.</p>
+
+      <p><em>Happy Birthday. I'm so glad you exist.</em></p>
+
+      <p style="margin-top:28px; text-align:center;">
+        <button class="btn-primary" onclick="closeModal(); openFinal();"
+          style="opacity:1; animation:none; font-size:0.95rem; padding:14px 36px;">
+          See how it ends →
+        </button>
+      </p>
+    `
+  }
+
+];
+</script>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT — INTERACTIONS & ANIMATIONS
+══════════════════════════════════════ -->
+<script>
+/* ─── SCREEN MANAGER ─── */
+const screens = ['landing','garden','gallery-screen','final'];
+
+function showScreen(id) {
+  screens.forEach(s => {
+    const el = document.getElementById(s);
+    el.classList.remove('active','visible');
+    el.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  target.style.display = 'flex';
+  target.classList.add('active');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      target.classList.add('visible');
+    });
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Re-animate cards
+  if (id === 'garden') animateCards('#lilyGrid .lily-card');
+  if (id === 'gallery-screen') animateCards('#galleryGrid .polaroid');
+}
+
+function animateCards(selector) {
+  document.querySelectorAll(selector).forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.animation = 'none';
+    el.offsetHeight; // reflow
+    el.style.animation = `cardFadeUp 0.65s ease ${0.08 * i + 0.2}s forwards`;
+  });
+}
+
+/* ─── NAVIGATION ─── */
+function openGarden() {
+  startMusic();
+  showScreen('garden');
+}
+function openGallery() { showScreen('gallery-screen'); }
+function backToGarden() { showScreen('garden'); }
+function openFinal() { showScreen('final'); }
+function replayJourney() { showScreen('landing'); }
+
+/* ─── MODAL ─── */
+function openLetter(index) {
+  const letter = LETTERS[index];
+  document.getElementById('modalEyebrow').textContent = letter.day;
+  document.getElementById('modalIcon').textContent = letter.icon;
+  document.getElementById('modalTitle').textContent = letter.title;
+  document.getElementById('modalBody').innerHTML = letter.body;
+
+  const overlay = document.getElementById('modalOverlay');
+  overlay.style.display = 'flex';
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      overlay.classList.add('visible');
+    });
+  });
+  // Scroll modal box to top
+  document.getElementById('modalBox').scrollTop = 0;
+}
+
+function closeModal() {
+  const overlay = document.getElementById('modalOverlay');
+  overlay.classList.remove('visible');
+  setTimeout(() => {
+    overlay.style.display = 'none';
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }, 420);
+}
+
+// Close on backdrop click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+// Close on Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ─── MUSIC ─── */
+const music = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+let musicStarted = false;
+
+function startMusic() {
+  if (!musicStarted) {
+    music.volume = 0.45;
+    music.play().catch(() => {});
+    musicStarted = true;
+    musicBtn.textContent = '🔊';
+  }
+}
+
+musicBtn.addEventListener('click', function() {
+  if (!musicStarted) {
+    startMusic();
+  } else if (music.paused) {
+    music.play();
+    musicBtn.textContent = '🔊';
+  } else {
+    music.pause();
+    musicBtn.textContent = '🔇';
+  }
+});
+
+// Auto-start on any first interaction
+document.addEventListener('click', startMusic, { once: true });
+document.addEventListener('touchstart', startMusic, { once: true });
+
+/* ─── PETAL ANIMATION ─── */
+const canvas = document.getElementById('petalCanvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Petal shapes
+const PETAL_COLORS = [
+  'rgba(242,196,206,', // rose
+  'rgba(212,184,224,', // lavender
+  'rgba(253,238,244,', // petal cream
+  'rgba(255,255,255,', // white
+];
+
+class Petal {
+  constructor() { this.reset(true); }
+
+  reset(initial) {
+    this.x = Math.random() * canvas.width;
+    this.y = initial ? Math.random() * canvas.height * -0.3 - 10 : -20;
+    this.size = Math.random() * 14 + 7;
+    this.speedY = Math.random() * 1.2 + 0.4;
+    this.speedX = (Math.random() - 0.5) * 0.9;
+    this.rot = Math.random() * Math.PI * 2;
+    this.rotSpeed = (Math.random() - 0.5) * 0.04;
+    this.opacity = Math.random() * 0.5 + 0.3;
+    this.color = PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)];
+    this.swing = Math.random() * Math.PI * 2;
+    this.swingSpeed = Math.random() * 0.025 + 0.01;
+    this.swingAmp = Math.random() * 1.2 + 0.4;
+    this.type = Math.random() > 0.35 ? 'petal' : 'heart';
+  }
+
+  update() {
+    this.y += this.speedY;
+    this.swing += this.swingSpeed;
+    this.x += Math.sin(this.swing) * this.swingAmp + this.speedX;
+    this.rot += this.rotSpeed;
+    if (this.y > canvas.height + 30) this.reset(false);
+  }
+
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    ctx.globalAlpha = this.opacity;
+
+    if (this.type === 'heart') {
+      ctx.fillStyle = this.color + '0.85)';
+      const s = this.size * 0.45;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.4);
+      ctx.bezierCurveTo(s, -s * 0.6, s * 2, s * 0.4, 0, s * 1.6);
+      ctx.bezierCurveTo(-s * 2, s * 0.4, -s, -s * 0.6, 0, s * 0.4);
+      ctx.fill();
+    } else {
+      // Lily petal shape
+      ctx.fillStyle = this.color + '0.9)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, this.size * 0.38, this.size, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+const PETAL_COUNT = 38;
+const petals = Array.from({ length: PETAL_COUNT }, () => new Petal());
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  petals.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ─── INIT: show landing ─── */
+(function init() {
+  const landing = document.getElementById('landing');
+  landing.style.display = 'flex';
+  landing.classList.add('active');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      landing.classList.add('visible');
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
